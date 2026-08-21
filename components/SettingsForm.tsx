@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import AvatarUpload from "@/components/AvatarUpload";
 import { ThemeToggleGroup } from "@/components/ThemeToggle";
-import { DISPLAY_NAME_MAX } from "@/lib/utils";
+import { DISPLAY_NAME_MAX, writeErrorMessage } from "@/lib/utils";
 import type { Profile } from "@/lib/types";
 
 const USERNAME_RE = /^[a-z0-9_]{3,20}$/;
@@ -90,7 +90,13 @@ export default function SettingsForm({ profile }: { profile: Profile }) {
 
     setSaving(false);
     if (updateError) {
-      setError("Something went wrong saving your changes.");
+      console.error("Harbor: saving settings failed", updateError);
+      setError(
+        writeErrorMessage(
+          updateError,
+          "Something went wrong saving your changes."
+        )
+      );
       return;
     }
     setFile(null);

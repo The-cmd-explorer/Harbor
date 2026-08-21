@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import AvatarUpload from "@/components/AvatarUpload";
-import { DISPLAY_NAME_MAX } from "@/lib/utils";
+import { DISPLAY_NAME_MAX, writeErrorMessage } from "@/lib/utils";
 
 const USERNAME_RE = /^[a-z0-9_]{3,20}$/;
 
@@ -77,10 +77,12 @@ export default function OnboardingForm({ userId }: { userId: string }) {
 
     setLoading(false);
     if (insertError) {
+      console.error("Harbor: saving profile failed", insertError);
       setError(
-        insertError.code === "23505"
-          ? "That username is taken. Try another."
-          : "Something went wrong saving your profile."
+        writeErrorMessage(
+          insertError,
+          "Something went wrong saving your profile."
+        )
       );
       return;
     }

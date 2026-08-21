@@ -58,3 +58,29 @@ export function relativeTime(iso: string): string {
   if (day < 7) return `${day}d`;
   return new Date(iso).toLocaleDateString([], { month: "short", day: "numeric" });
 }
+
+/**
+ * Turn a Supabase write error into something the person looking at the screen
+ * can act on.
+ *
+ * PGRST204 is the one worth naming: PostgREST returns it when the app sends a
+ * column the database doesn't have, which means Harbor is newer than the schema
+ * it's pointed at. Reported as a bare "something went wrong" it looks like a
+ * bug in the app rather than a migration that hasn't been run.
+ */
+export function writeErrorMessage(
+  error: { code?: string; message?: string },
+  fallback: string
+): string {
+  if (error.code === "23505") return "That username is taken. Try another.";
+
+  if (error.code === "PGRST204") {
+    return "Harbor is newer than its database. Re-run supabase-schema.sql in the Supabase SQL editor, then try again.";
+  }
+
+  if (error.code === "42501") {
+    return "Your session has expired. Sign in again and retry.";
+  }
+
+  return fallback;
+}

@@ -44,6 +44,7 @@ export default async function ConversationPage({
       self={self as Profile}
       partner={partner as Profile}
       initialMessages={(messages as Message[]) ?? []}
+      giphyEnabled={Boolean(process.env.GIPHY_API_KEY)}
     />
   );
 }

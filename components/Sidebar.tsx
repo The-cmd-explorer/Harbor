@@ -362,7 +362,7 @@ export default function Sidebar({ self }: { self: Profile }) {
                     }`}
                   >
                     {mine && "You: "}
-                    {lastMessage.content}
+                    {lastMessage.kind === "gif" ? "GIF" : lastMessage.content}
                   </span>
                   {unread && (
                     <span

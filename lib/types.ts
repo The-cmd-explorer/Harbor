@@ -7,12 +7,29 @@ export type Profile = {
   created_at: string;
 };
 
+/** A message is either typed text or a GIF picked from Giphy. */
+export type MessageKind = "text" | "gif";
+
 export type Message = {
   id: string;
   sender_id: string;
   recipient_id: string;
+  /** The text sent, or — for a GIF — its title, used as alt text. */
   content: string;
+  kind: MessageKind;
+  gif_url: string | null;
+  gif_width: number | null;
+  gif_height: number | null;
   created_at: string;
+};
+
+/** One Giphy result, trimmed to what the picker and the bubble need. */
+export type GifResult = {
+  id: string;
+  url: string;
+  width: number;
+  height: number;
+  title: string;
 };
 
 export type ConversationSummary = {

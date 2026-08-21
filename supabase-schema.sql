@@ -61,8 +61,34 @@ create table if not exists public.messages (
   sender_id     uuid not null references public.profiles(id) on delete cascade,
   recipient_id  uuid not null references public.profiles(id) on delete cascade,
   content       text not null check (char_length(content) between 1 and 4000),
+  -- 'text' or 'gif'. A GIF keeps its Giphy dimensions so the bubble can
+  -- reserve the right space before the image loads, and `content` carries the
+  -- GIF's title for use as alt text.
+  kind          text not null default 'text',
+  gif_url       text,
+  gif_width     integer,
+  gif_height    integer,
   created_at    timestamptz not null default now()
 );
+
+-- GIFs arrived after the first release; bring older databases up to date.
+alter table public.messages add column if not exists kind text not null default 'text';
+alter table public.messages add column if not exists gif_url text;
+alter table public.messages add column if not exists gif_width integer;
+alter table public.messages add column if not exists gif_height integer;
+
+alter table public.messages drop constraint if exists messages_kind_check;
+alter table public.messages add constraint messages_kind_check
+  check (kind in ('text', 'gif'));
+
+-- A GIF row must carry a URL, and a text row must not — so a malformed
+-- message can't reach the client and render as a broken image.
+alter table public.messages drop constraint if exists messages_gif_shape;
+alter table public.messages add constraint messages_gif_shape
+  check (
+    (kind = 'text' and gif_url is null)
+    or (kind = 'gif' and gif_url is not null)
+  );
 
 create index if not exists messages_pair_idx
   on public.messages (sender_id, recipient_id, created_at);
